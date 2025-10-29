@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SayurMart</title>
+    
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --primary-hover: #2ecc71;
+            --secondary-color: #3498db;
+            --danger-color: #e74c3c;
+            --text-color: #2c3e50;
+            --light-gray: #f4f4f9;
+            --border-color: #eee;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --border-radius: 8px;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: var(--light-gray);
+            color: #333;
+            margin: 0;
+            padding: 20px 20px 100px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h2 { margin: 0; font-size: 1.8em; }
+        .header p { margin: 5px 0 0; opacity: 0.9; }
+        
+        h3 {
+            color: var(--text-color);
+            padding: 20px 20px 10px 20px;
+            margin: 0;
+            font-size: 1.3em;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        /* --- CSS BARU: SEARCH BAR --- */
+        .search-area {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        #search-bar {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1em;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        #search-bar:focus {
+            outline: none; border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.2);
+        }
+        /* --- AKHIR CSS BARU --- */
+
+        
+        /* --- CSS UPDATE: KATEGORI ACCORDION --- */
+        .kategori {
+            margin: 0 20px 20px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .kategori-header {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            font-weight: bold;
+            color: var(--text-color);
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer; /* Bikin bisa diklik */
+            position: relative;
+        }
+        .kategori-header:hover {
+            background-color: #f1f3f5;
+        }
+        
+        /* Panah accordion */
+        .kategori-arrow {
+            position: absolute;
+            right: 15px;
+            font-size: 1.2em;
+            transition: transform 0.3s;
+        }
+        .kategori.open .kategori-arrow {
+            transform: rotate(180deg);
+        }
+        
+        /* Konten accordion (dilipat by default) */
+        .kategori-content {
+            padding: 0;
+            max-height: 0; /* Sembunyi by default */
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .kategori.open .kategori-content {
+            max-height: 1000px; /* Buka (angka besar aja) */
+            border-top: 1px solid var(--border-color);
+        }
+        /* --- AKHIR CSS UPDATE --- */
+        
+        .produk {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+        .produk:hover { background-color: rgba(0,0,0,0.02); }
+        .produk:last-child { border-bottom: none; }
+        .produk span { font-size: 1.1em; font-weight: 500; }
+        
+        .produk button {
+            background-color: var(--primary-color);
+            color: white; border: none; padding: 10px 15px;
+            border-radius: 5px; font-weight: bold; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .produk button:hover { background-color: var(--primary-hover); }
+
+        .custom-input-area {
+            display: flex; padding: 20px; gap: 10px;
+        }
+        .custom-input-area input,
+        .custom-input-area textarea { /* -- CSS BARU: Terapkan ke textarea juga -- */
+            flex: 1; padding: 12px; border: 1px solid #ddd;
+            border-radius: 5px; font-size: 1em;
+            font-family: inherit;
+        }
+        .custom-input-area textarea {
+            resize: vertical; /* Boleh di-resize ke bawah */
+        }
+        
+        .custom-input-area input:focus,
+        .custom-input-area textarea:focus {
+            outline: none; border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.2);
+        }
+        
+        .custom-input-area button {
+            background-color: var(--secondary-color);
+            color: white; border: none; padding: 12px 15px;
+            border-radius: 5px; font-weight: bold; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .custom-input-area button:hover { background-color: #2980b9; }
+
+        .section-divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 0 20px;
+        }
+        
+        /* Sisa CSS Modal & Keranjang (Tetap Sama) */
+        .floating-cart-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 60px; height: 60px; background-color: var(--primary-color);
+            color: white; border: none; border-radius: 50%;
+            font-size: 1.8em; display: flex; align-items: center;
+            justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer; transition: all 0.3s; z-index: 998;
+        }
+        .floating-cart-btn:hover { background-color: var(--primary-hover); transform: scale(1.1); }
+        .cart-badge {
+            position: absolute; top: -5px; right: -5px;
+            background-color: var(--danger-color); color: white;
+            width: 25px; height: 25px; border-radius: 50%;
+            font-size: 0.6em; font-weight: bold; display: flex;
+            align-items: center; justify-content: center; border: 2px solid white;
+        }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); display: flex;
+            align-items: center; justify-content: center; z-index: 999;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content {
+            background-color: white; width: 90%; max-width: 500px;
+            border-radius: var(--border-radius); box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            max-height: 80vh; display: flex; flex-direction: column;
+            transform: scale(0.9); transition: transform 0.3s;
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .modal-close-btn {
+            position: absolute; top: 10px; right: 15px;
+            background: none; border: none; font-size: 2em;
+            color: #95a5a6; cursor: pointer; line-height: 1;
+        }
+        .modal-close-btn:hover { color: #7f8c8d; }
+        #keranjang-modal { overflow-y: auto; padding: 0 20px 20px 20px; }
+        .keranjang-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; font-size: 1.1em; border-bottom: 1px solid var(--border-color);
+        }
+        .keranjang-item:last-child { border-bottom: none; }
+        .keranjang-item .controls { display: flex; align-items: center; gap: 8px; }
+        .keranjang-item .controls button {
+            background-color: #ecf0f1; color: var(--text-color);
+            border: 1px solid #bdc3c7; border-radius: 50%;
+            width: 30px; height: 30px; font-size: 1.2em;
+            font-weight: bold; cursor: pointer; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .keranjang-item .controls button:hover { background-color: #d5dbdb; }
+        .keranjang-item .controls .hapus {
+            background-color: var(--danger-color); color: white; border: none;
+            font-size: 1em;
+        }
+        .keranjang-item .controls .hapus:hover { background-color: #c0392b; }
+        .keranjang-item .controls span {
+            font-weight: bold; min-width: 20px; text-align: center;
+        }
+        .keranjang-kosong {
+            padding: 20px; text-align: center;
+            color: #7f8c8d; font-style: italic;
+        }
+        .total-item {
+            display: flex; justify-content: space-between;
+            padding: 15px 20px; background-color: rgba(0,0,0,0.02);
+            font-weight: bold; border-top: 1px solid var(--border-color);
+        }
+        .tombol-kirim {
+            display: block; width: calc(100% - 40px); margin: 20px;
+            padding: 15px; font-size: 1.2em; background-color: #25D366;
+            text-align: center; color: white; border: none; border-radius: 5px;
+            font-weight: bold; cursor: pointer; transition: background-color 0.2s;
+        }
+        .tombol-kirim:hover { background-color: #128C7E; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h2>SayurMart</h2>
+            <p>Pesan sayuran segar dengan mudah</p>
+        </div>
+
+        <h3>Daftar Produk:</h3>
+        
+        <div class="search-area">
+            <input type="search" id="search-bar" placeholder="Cari produk... (cth: bayam)" onkeyup="filterProduk()">
+        </div>
+        
+        <div class="kategori">
+            <div class="kategori-header"><span>🥬</span><span>Sayuran</span></div>
+            <div class="kategori-content" id="kategori-sayur"></div>
+        </div>
+        <div class="kategori">
+            <div class="kategori-header"><span>🍎</span><span>Buah-buahan</span></div>
+            <div class="kategori-content" id="kategori-buah"></div>
+        </div>
+        <div class="kategori">
+            <div class="kategori-header"><span>🍗</span><span>Daging</span></div>
+            <div class="kategori-content" id="kategori-daging"></div>
+        </div>
+        <div class="kategori">
+            <div class="kategori-header"><span>🧅</span><span>Bahan Pokok</span></div>
+            <div class="kategori-content" id="kategori-pokok"></div>
+        </div>
+
+        <div class="section-divider"></div>
+        
+        <h3>Atau Masukkan Manual:</h3>
+        <div class="custom-input-area">
+            <input type="text" id="custom-item-name" placeholder="Tulis nama pesanan..." onkeypress="handleEnterKey(event)">
+            <button onclick="tambahCustomItem()">Tambah</button>
+        </div>
+        
+        <div class="section-divider"></div>
+        <h3>Catatan untuk Penjual:</h3>
+        <div class="custom-input-area">
+            <textarea id="catatan-pelanggan" placeholder="Silahkan Masukkan Catatan" rows="3"></textarea>
+        </div>
+        
+    </div>
+    
+    
+    <button class="floating-cart-btn" onclick="toggleCartModal(true)">
+        🛒
+        <span id="cart-badge" class="cart-badge" style="display: none;">0</span>
+    </button>
+    <div id="cart-modal" class="modal-overlay" onclick="handleOverlayClick(event)">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="toggleCartModal(false)">&times;</button>
+            <h3>Pesanan Kamu:</h3>
+            <div id="keranjang-modal">
+                <p id="keranjang-kosong" class="keranjang-kosong">Masih kosong...</p>
+                <div id="item-keranjang"></div>
+            </div>
+            <div id="total-keranjang" class="total-item" style="display: none;">
+                <span>Total Item:</span>
+                <span id="total-item-count">0</span>
+            </div>
+            <button class="tombol-kirim" onclick="kirimKeWA()">
+                Kirim Pesanan via WhatsApp
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 1. DATA PRODUK (Tetap Sama) ---
+        const daftarProduk = [
+            { id: 1, nama: 'Bayam', kategori: 'sayur' },
+            { id: 2, nama: 'Kangkung', kategori: 'sayur' },
+            { id: 3, nama: 'Wortel', kategori: 'sayur' },
+            { id: 4, nama: 'Tomat', kategori: 'sayur' },
+            { id: 5, nama: 'Brokoli', kategori: 'sayur' },
+            { id: 6, nama: 'Sawi Putih', kategori: 'sayur' },
+            { id: 7, nama: 'Caisin', kategori: 'sayur' },
+            { id: 8, nama: 'Pakcoy', kategori: 'sayur' },
+            { id: 9, nama: 'Sop-sop an', kategori: 'sayur' },
+            { id: 10, nama: 'Sayur Capcay', kategori: 'sayur' },
+            { id: 11, nama: 'Kembang Kol', kategori: 'sayur' },
+            { id: 12, nama: 'Buncis', kategori: 'sayur' },
+            { id: 13, nama: 'Kol', kategori: 'sayur' },
+            { id: 14, nama: 'Terong', kategori: 'sayur' },
+            { id: 15, nama: 'Jagung Manis', kategori: 'sayur' },
+            { id: 16, nama: 'Kacang Panjang', kategori: 'sayur' },
+            { id: 17, nama: 'Toge', kategori: 'sayur' },
+            { id: 18, nama: 'Apel', kategori: 'buah' },
+            { id: 19, nama: 'Jeruk', kategori: 'buah' },
+            { id: 20, nama: 'Pisang', kategori: 'buah' },
+            { id: 21, nama: 'Mangga', kategori: 'buah' },
+            { id: 22, nama: 'Anggur', kategori: 'buah' },
+            { id: 23, nama: 'Daging Sapi', kategori: 'daging' },
+            { id: 24, nama: 'Daging Ayam', kategori: 'daging' },
+            { id: 25, nama: 'Ikan Segar', kategori: 'daging' },
+            { id: 26, nama: 'Ikan Mas', kategori: 'daging' },
+            { id: 27, nama: 'Ikan Nila', kategori: 'daging' },
+            { id: 28, nama: 'Ikan Mujair', kategori: 'daging' },
+            { id: 29, nama: 'Udang', kategori: 'daging' },
+            { id: 30, nama: 'Iga Sapi', kategori: 'daging' },
+            { id: 31, nama: 'Tetelan Sapi', kategori: 'daging' },
+            { id: 32, nama: 'Has Dalam Sapi', kategori: 'daging' },
+            { id: 33, nama: 'Sengkel Sapi', kategori: 'daging' },
+            { id: 34, nama: 'Ikan Basah', kategori: 'daging' },
+            { id: 35, nama: 'Kembung Mata Belo', kategori: 'daging' },
+            { id: 36, nama: 'Kembung Layang', kategori: 'daging' },
+            { id: 37, nama: 'Kembung Banjar', kategori: 'daging' },
+            { id: 38, nama: 'Cumi', kategori: 'daging' },
+            { id: 39, nama: 'Teri Basah', kategori: 'daging' },
+            { id: 40, nama: 'Bawang Merah', kategori: 'pokok' },
+            { id: 41, nama: 'Bawang Putih', kategori: 'pokok' },
+            { id: 42, nama: 'Bawang Bombai', kategori: 'pokok' },
+            { id: 43, nama: 'Cabai Merah Keriting', kategori: 'pokok' },
+            { id: 44, nama: 'Cabai Ijo Keriting', kategori: 'pokok' },
+            { id: 45, nama: 'Cabai Merah Besar', kategori: 'pokok' },
+            { id: 46, nama: 'Cabai Ijo Besar', kategori: 'pokok' },
+            { id: 47, nama: 'Cabai Rawit Ijo', kategori: 'pokok' },
+            { id: 48, nama: 'Cabai Rawit Merah', kategori: 'pokok' },
+            { id: 49, nama: 'Jahe', kategori: 'pokok' },
+            { id: 50, nama: 'Kunyit', kategori: 'pokok' },
+            { id: 51, nama: 'Lengkuas', kategori: 'pokok' },
+            { id: 52, nama: 'Bumbu Dapur', kategori: 'pokok' },
+            { id: 53, nama: 'Telor', kategori: 'pokok' }
+        ];
+
+        // --- 2. NOMOR WA (Tetap Sama) ---
+        const noHpOwner = '6282110911912';
+
+        // --- 3. LOGIC APLIKASINYA ---
+        let keranjang = [];
+
+        // Fungsi tampilkanProduk (Tetap Sama)
+        function tampilkanProduk() {
+            const kategoriSayur = document.getElementById('kategori-sayur');
+            const kategoriBuah = document.getElementById('kategori-buah');
+            const kategoriDaging = document.getElementById('kategori-daging');
+            const kategoriPokok = document.getElementById('kategori-pokok');
+            kategoriSayur.innerHTML = '';
+            kategoriBuah.innerHTML = '';
+            kategoriDaging.innerHTML = '';
+            kategoriPokok.innerHTML = '';
+            
+            daftarProduk.forEach(produk => {
+                // PENTING: ID produk kita tambahin di sini buat search
+                const produkHTML = `
+                    <div class="produk" data-nama="${produk.nama.toLowerCase()}">
+                        <span>${produk.nama}</span>
+                        <button onclick="addItemToCart('${produk.nama}')">Tambah</button>
+                    </div>
+                `;
+                switch(produk.kategori) {
+                    case 'sayur': kategoriSayur.innerHTML += produkHTML; break;
+                    case 'buah': kategoriBuah.innerHTML += produkHTML; break;
+                    case 'daging': kategoriDaging.innerHTML += produkHTML; break;
+                    case 'pokok': kategoriPokok.innerHTML += produkHTML; break;
+                }
+            });
+        }
+        
+        // Fungsi handleEnterKey (Tetap Sama)
+        function handleEnterKey(event) {
+            if (event.key === 'Enter') {
+                tambahCustomItem();
+            }
+        }
+        
+        // Fungsi tambahCustomItem (Tetap Sama)
+        function tambahCustomItem() {
+            const inputElement = document.getElementById('custom-item-name');
+            const namaProduk = inputElement.value.trim();
+            if (namaProduk === '') {
+                alert('Isi dulu pesanannya, Kak!');
+                return;
+            }
+            addItemToCart(namaProduk);
+            inputElement.value = '';
+        }
+        
+        // Fungsi addItemToCart (Tetap Sama)
+        function addItemToCart(namaProduk) {
+            let produkDiKeranjang = keranjang.find(item => item.nama === namaProduk);
+            if (produkDiKeranjang) {
+                produkDiKeranjang.jumlah += 1;
+            } else {
+                keranjang.push({ nama: namaProduk, jumlah: 1 });
+            }
+            updateTampilanKeranjang();
+        }
+
+        // Fungsi ubahJumlah (Tetap Sama)
+        function ubahJumlah(namaProduk, aksi) {
+            let item = keranjang.find(i => i.nama === namaProduk);
+            if (!item) return;
+            if (aksi === 'tambah') {
+                item.jumlah++;
+            } else if (aksi === 'kurang') {
+                if (item.jumlah > 1) {
+                    item.jumlah--;
+                } else {
+                    hapusDariKeranjang(namaProduk);
+                    return;
+                }
+            }
+            updateTampilanKeranjang();
+        }
+
+        // Fungsi hapusDariKeranjang (Tetap Sama)
+        function hapusDariKeranjang(namaProduk) {
+            keranjang = keranjang.filter(item => item.nama !== namaProduk);
+            updateTampilanKeranjang();
+        }
+        
+        // Fungsi updateTampilanKeranjang (Tetap Sama)
+        function updateTampilanKeranjang() {
+            const containerItem = document.getElementById('item-keranjang');
+            const keranjangKosongMsg = document.getElementById('keranjang-kosong');
+            const totalKeranjang = document.getElementById('total-keranjang');
+            const totalItemCount = document.getElementById('total-item-count');
+            const cartBadge = document.getElementById('cart-badge');
+            
+            containerItem.innerHTML = '';
+            if (keranjang.length === 0) {
+                keranjangKosongMsg.style.display = 'block';
+                totalKeranjang.style.display = 'none';
+                cartBadge.style.display = 'none';
+                return;
+            }
+            keranjangKosongMsg.style.display = 'none';
+            totalKeranjang.style.display = 'flex';
+            cartBadge.style.display = 'flex';
+            let totalItems = 0;
+            keranjang.forEach(item => {
+                totalItems += item.jumlah;
+                containerItem.innerHTML += `
+                    <div class="keranjang-item">
+                        <span>${item.nama}</span>
+                        <div class="controls">
+                            <button onclick="ubahJumlah('${item.nama}', 'kurang')">-</button>
+                            <span>${item.jumlah}</span>
+                            <button onclick="ubahJumlah('${item.nama}', 'tambah')">+</button>
+                            <button class="hapus" onclick="hapusDariKeranjang('${item.nama}')">x</button>
+                        </div>
+                    </div>
+                `;
+            });
+            totalItemCount.textContent = totalItems;
+            cartBadge.textContent = totalItems;
+        }
+
+        //
+        // --- FUNGSI kirimKeWA (INI YANG KITA UPGRADE) ---
+        //
+        function kirimKeWA() {
+            if (keranjang.length === 0) {
+                alert('Keranjang masih kosong, Kak!');
+                return;
+            }
+            let namaPelanggan = prompt("Masukin nama Kakak:", "");
+            if (namaPelanggan === null || namaPelanggan.trim() === "") {
+                namaPelanggan = "Pelanggan";
+            }
+            let pesan = `Halo, Kak! Saya *${namaPelanggan}*, mau pesan:\n\n`;
+            keranjang.forEach(item => {
+                pesan += `* ${item.nama} (x${item.jumlah})\n`;
+            });
+            
+            // --- INI KODE BARU: Ambil catatan ---
+            const catatan = document.getElementById('catatan-pelanggan').value.trim();
+            if (catatan !== '') {
+                pesan += `\n*Catatan Tambahan:*\n${catatan}\n`;
+            }
+            // --- AKHIR KODE BARU ---
+
+            pesan += `\nMohon segera diproses ya. Makasih!`;
+            let pesanTerenkode = encodeURIComponent(pesan);
+            let linkWA = `https://wa.me/${noHpOwner}?text=${pesanTerenkode}`;
+            window.open(linkWA, '_blank');
+        }
+        
+        // --- FUNGSI MODAL (Tetap Sama) ---
+        const modal = document.getElementById('cart-modal');
+        function toggleCartModal(show) {
+            if (show) { modal.classList.add('show'); } 
+            else { modal.classList.remove('show'); }
+        }
+        function handleOverlayClick(event) {
+            if (event.target === modal) { toggleCartModal(false); }
+        }
+
+        
+        //
+        // --- FUNGSI BARU: ACCORDION & SEARCH ---
+        //
+        
+        // Fungsi buat bikin accordion
+        function setupAccordions() {
+            const kategoriHeaders = document.querySelectorAll('.kategori-header');
+            kategoriHeaders.forEach(header => {
+                // Tambahin panah ke header
+                header.innerHTML += '<span class="kategori-arrow">&or;</span>';
+                
+                // Tambahin event listener
+                header.addEventListener('click', () => {
+                    // Toggle class 'open' di parent-nya (.kategori)
+                    header.parentElement.classList.toggle('open');
+                });
+            });
+        }
+        
+        // Fungsi buat filter produk (Search)
+        function filterProduk() {
+            const searchTerm = document.getElementById('search-bar').value.toLowerCase();
+            const allKategori = document.querySelectorAll('.kategori');
+            const allProduk = document.querySelectorAll('.produk');
+            
+            // Kalo lagi nyari, buka semua kategori
+            if (searchTerm.length > 0) {
+                allKategori.forEach(kategori => kategori.classList.add('open'));
+            }
+            
+            // Loop lewat semua produk
+            allProduk.forEach(produk => {
+                const namaProduk = produk.dataset.nama; // Ambil nama dari data-nama
+                if (namaProduk.includes(searchTerm)) {
+                    produk.style.display = 'flex'; // Tampilkan kalo cocok
+                } else {
+                    produk.style.display = 'none'; // Sembunyikan kalo gak cocok
+                }
+            });
+        }
+
+        // Panggil fungsi tampilkanProduk() & setupAccordions() pas halaman dibuka
+        document.addEventListener('DOMContentLoaded', () => {
+            tampilkanProduk();
+            setupAccordions(); // <-- PANGGIL FUNGSI BARU
+        });
+    </script>
+
+</body>
+</html>
